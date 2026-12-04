@@ -1,0 +1,14 @@
+{
+  "name": "hueter",
+  "version": "1.0.0",
+  "description": "Verwaltungsseite der Hüter des Jedi-Ordens: Einsatzberichte, Kodex, Hüter-Register, Ausbildungen",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
