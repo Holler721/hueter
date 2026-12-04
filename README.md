@@ -12,17 +12,18 @@ Gebaut nach dem Muster der Tempelwachen-Seite (gleiche Konten, gleiche Hub-Anbin
 | 3 | Instructor | + Ausbildungen anlegen, bearbeiten, Teilnehmer zuordnen und abhaken |
 | 4 | Leitungsebene | + Hüter-Register, Kodex, Ankündigungen, Personal und Protokoll, Einträge löschen |
 | 5 | Ordensleitung | Kann alles, auch die Seiteneinstellungen |
-| 6 | Owner Konto | Über der Ordensleitung, nicht einstellbar (`owner.json`) |
-| 7 | Mace Windu | Über allem, unantastbar (`untouchable.json`), Einmal-Passwort bei der ersten Anmeldung |
+| 6 | Hüter Leitung | Über der Ordensleitung, ebenfalls alle Rechte |
+| 7 | Owner Konto | Über der Hüter Leitung, nicht einstellbar (`owner.json`) |
+| 8 | Mace Windu | Über allem, unantastbar (`untouchable.json`), Einmal-Passwort bei der ersten Anmeldung |
 
-Stufen 1–5 werden im Personal vergeben, und nur unterhalb der eigenen Stufe. Neue Hub-Konten starten als Hüter.
+Stufen 1–6 werden im Personal vergeben, und nur unterhalb der eigenen Stufe. Neue Hub-Konten starten als Hüter.
 
 ## Reiter
 
 - **Start**: Kennzahlen, neueste und dringende Einsätze, Ankündigungen
 - **Einsatzberichte**: Schutzaufträge, Patrouillen, Eskorten, Untersuchungen (Aktenzeichen `EB-JJJJ-NNNN`)
 - **Kodex der Hüter**: Dienstregeln nach Kategorien
-- **Hüter-Register**: füllt sich automatisch aus dem Personal (Konten der Stufen 1–5); pro Hüter sieht man seine Ausbildungen und wer was erledigt hat
+- **Hüter-Register**: füllt sich automatisch aus dem Personal (Konten der Stufen 1–6); pro Hüter sieht man seine Ausbildungen und wer was erledigt hat
 - **Ausbildungen**: Schulungen mit Teilnehmern und Erledigt-Stand
 - **Personal** (ab Leitungsebene): Konten, Ränge, Protokoll
 - **Einstellungen**: Farbschema, eigenes Konto, Passwort; Seitenname und Begrüßung ab Ordensleitung

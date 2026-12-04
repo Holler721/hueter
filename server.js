@@ -26,22 +26,22 @@ const HUB_URL = (process.env.HUB_URL || '').replace(/\/+$/, '');
 /* ------------------------------------------------------------------ */
 /* Konstanten                                                          */
 /* ------------------------------------------------------------------ */
-// Die sieben Ränge der Hüter. 1–5 sind im Personal einstellbar, 6 = Owner Konto, 7 = Mace Windu (unantastbar, über allem).
-const LEVELS = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ordensleitung', 6: 'Owner Konto', 7: 'Mace Windu' };
-const ASSIGNABLE = [1, 2, 3, 4, 5];
+// Die acht Ränge der Hüter. 1–6 sind im Personal einstellbar, 7 = Owner Konto, 8 = Mace Windu (unantastbar, über allem).
+const LEVELS = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ordensleitung', 6: 'Hüter Leitung', 7: 'Owner Konto', 8: 'Mace Windu' };
+const ASSIGNABLE = [1, 2, 3, 4, 5, 6];
 const INSTRUCTOR_LEVEL = 3; // Instructor: Ausbildungen anlegen, bearbeiten und abhaken
 const MANAGE_LEVEL = 4; // Leitungsebene: Register, Kodex, Ankündigungen, Personal und Protokoll
-const ORDEN_LEVEL = 5; // Ordensleitung: kann alles, auch die Seiteneinstellungen
-const OWNER_LEVEL = 6;
-const MACE_LEVEL = 7;
+const ORDEN_LEVEL = 5; // ab Ordensleitung (inkl. Hüter Leitung): alle Rechte, auch die Seiteneinstellungen
+const OWNER_LEVEL = 7;
+const MACE_LEVEL = 8;
 const RESERVED = ['owner', 'mace windu']; // diese Namen gibt es auf allen Seiten nur lokal, der Hub übernimmt sie nie
-const RANG_BY_LEVEL = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ordensleitung' };
+const RANG_BY_LEVEL = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ordensleitung', 6: 'Hüter Leitung' };
 
 const E = {
   einsatzArt: ['Schutzauftrag', 'Patrouille', 'Eskorte', 'Untersuchung', 'Sonstiges'],
   einsatzStatus: ['Geplant', 'Laufend', 'Abgeschlossen', 'Abgebrochen'],
   prioritaet: ['Niedrig', 'Normal', 'Hoch', 'Dringend'],
-  hueterRang: ['Hüter', 'Klingen Hüter', 'Instructor', 'Leitungsebene', 'Ordensleitung'],
+  hueterRang: ['Hüter', 'Klingen Hüter', 'Instructor', 'Leitungsebene', 'Ordensleitung', 'Hüter Leitung'],
   hueterStatus: ['Im Dienst', 'Außer Dienst', 'Beurlaubt', 'Suspendiert'],
   ausbStatus: ['Geplant', 'Laufend', 'Abgeschlossen', 'Abgesagt'],
 };
@@ -228,7 +228,7 @@ function failed(key) {
 setInterval(() => { const now = Date.now(); for (const [k, v] of fails) if (now - v.t > 15 * 60 * 1000) fails.delete(k); }, 5 * 60 * 1000).unref();
 
 /* Hüter-Register wird automatisch aus dem Personal gepflegt:
-   jedes Konto der Stufen 1–5 hat genau einen verknüpften Register-Eintrag. */
+   jedes Konto der Stufen 1–6 hat genau einen verknüpften Register-Eintrag. */
 function syncHueter(u) {
   if (!u) return null;
   if (!RANG_BY_LEVEL[u.level]) {
@@ -318,7 +318,11 @@ function init() {
   db.users = Array.isArray(db.users) ? db.users : [];
   db.log = Array.isArray(db.log) ? db.log : [];
   db.counters = db.counters || { einsaetze: 0 };
-  db.version = 1;
+  // Version 2: neue Stufe 6 "Hüter Leitung", Owner 6 -> 7, Mace Windu 7 -> 8
+  if ((db.version || 1) < 2) {
+    for (const u of db.users) { if (u.level === 7) u.level = MACE_LEVEL; else if (u.level === 6) u.level = OWNER_LEVEL; }
+  }
+  db.version = 2;
   ensureOwner();
   ensureUntouchable();
   for (const u of db.users) syncHueter(u); // Personal ins Hüter-Register übernehmen
@@ -630,7 +634,7 @@ async function handleApi(req, res, url) {
     const id = seg[1];
     if (method === 'GET' && !id) return send(res, 200, db.users.map(publicUser));
 
-    // Einstellbar sind nur die Stufen 1–5, und nur unterhalb der eigenen Stufe.
+    // Einstellbar sind nur die Stufen 1–6, und nur unterhalb der eigenen Stufe.
     const assignable = (lv) => ASSIGNABLE.includes(lv) && lv < user.level;
 
     if (method === 'POST' && !id) {

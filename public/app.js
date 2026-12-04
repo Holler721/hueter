@@ -454,9 +454,9 @@ VIEWS.ausbildungen = () => {
 VIEWS.personal = () => {
   const holder = h('div');
   const logHolder = h('div');
-  // einstellbar sind nur die Stufen 1–5 (bis Ordensleitung) und nur unterhalb der eigenen Stufe; 6 = Owner Konto, 7 = Mace Windu
-  const levelOpts = Object.entries(state.me.levels).filter(([k]) => Number(k) <= 5 && Number(k) < state.me.level).map(([k, l]) => ({ v: k, l }));
-  const mayTouch = (u) => u.level < 7 && (u.id === state.me.id || u.level < state.me.level);
+  // einstellbar sind nur die Stufen 1–6 (bis Hüter Leitung) und nur unterhalb der eigenen Stufe; 7 = Owner Konto, 8 = Mace Windu
+  const levelOpts = Object.entries(state.me.levels).filter(([k]) => Number(k) <= 6 && Number(k) < state.me.level).map(([k, l]) => ({ v: k, l }));
+  const mayTouch = (u) => u.level < 8 && (u.id === state.me.id || u.level < state.me.level);
 
   const load = async () => {
     try {
@@ -473,9 +473,9 @@ VIEWS.personal = () => {
     } catch (e) { fail(e); }
   };
   const openUser = (u) => {
-    if (u.level >= 7) { toast('Das Mace-Windu-Konto ist unantastbar', true); return; }
+    if (u.level >= 8) { toast('Das Mace-Windu-Konto ist unantastbar', true); return; }
     if (!mayTouch(u)) { toast('Keine Berechtigung für dieses Konto', true); return; }
-    const isOwner = u.level === 6;
+    const isOwner = u.level === 7;
     const locked = isOwner || u.id === state.me.id; // Rang nicht änderbar
     formModal({
       title: 'Konto: ' + u.username, values: { displayName: u.displayName, level: String(u.level), active: u.active ? '1' : '0', password: '' },
@@ -491,7 +491,7 @@ VIEWS.personal = () => {
         if (v.password) body.password = v.password;
         await api('PUT', '/api/users/' + u.id, body); toast('Konto gespeichert'); await load();
       },
-      extraButtons: locked || (u.hub && state.me.level < 6) ? [] : [h('button', { class: 'btn danger', type: 'button', onclick: () => { closeModal(); confirmBox(`Konto „${u.username}“ löschen?` + (u.hub ? ' Es kommt vom Hub und wird bei der nächsten Anmeldung oder Synchronisierung neu angelegt, solange der Hub-Zugang bestehen bleibt.' : ''), async () => {
+      extraButtons: locked || (u.hub && state.me.level < 7) ? [] : [h('button', { class: 'btn danger', type: 'button', onclick: () => { closeModal(); confirmBox(`Konto „${u.username}“ löschen?` + (u.hub ? ' Es kommt vom Hub und wird bei der nächsten Anmeldung oder Synchronisierung neu angelegt, solange der Hub-Zugang bestehen bleibt.' : ''), async () => {
         try { await api('DELETE', '/api/users/' + u.id); toast('Konto gelöscht'); await load(); } catch (e) { fail(e); }
       }); } }, 'Löschen')],
     });
@@ -511,8 +511,8 @@ VIEWS.personal = () => {
       [['Hüter', 'Lesen, Einsatzberichte anlegen'], ['Klingen Hüter', '+ Einsatzberichte bearbeiten'],
         ['Instructor', '+ Ausbildungen anlegen, bearbeiten und abhaken'],
         ['Leitungsebene', '+ Hüter-Register, Kodex, Ankündigungen, Personal und Protokoll, Einträge löschen'],
-        ['Ordensleitung', 'Kann alles, auch die Seiteneinstellungen'],
-        ['Owner Konto', 'Über der Ordensleitung (nicht einstellbar)'], ['Mace Windu', 'Über allem, unantastbar (nicht einstellbar)']].map(([a, b]) => h('li', null, h('strong', null, a), h('span', { class: 'muted' }, b)))));
+        ['Ordensleitung', 'Kann alles, auch die Seiteneinstellungen'], ['Hüter Leitung', 'Über der Ordensleitung, ebenfalls alle Rechte'],
+        ['Owner Konto', 'Über der Hüter Leitung (nicht einstellbar)'], ['Mace Windu', 'Über allem, unantastbar (nicht einstellbar)']].map(([a, b]) => h('li', null, h('strong', null, a), h('span', { class: 'muted' }, b)))));
 
   load();
   return h('div', null,
@@ -536,7 +536,7 @@ VIEWS.einstellungen = () => {
       h('label', { class: 'f' }, h('span', null, 'Farbschema (nur in diesem Browser)'), themeSel)),
     h('div', { class: 'card' }, h('h3', null, 'Mein Konto'),
       h('p', { class: 'muted', style: 'margin-top:0' }, `Benutzername: ${state.me.username} · ${state.me.label}`),
-      (state.me.level >= 7 || state.me.hub) ? h('p', { class: 'muted' }, state.me.hub ? 'Der Name dieses Kontos wird im Jedi Hub verwaltet.' : 'Das Mace-Windu-Konto ist unantastbar, der Name ist fest.') : [
+      (state.me.level >= 8 || state.me.hub) ? h('p', { class: 'muted' }, state.me.hub ? 'Der Name dieses Kontos wird im Jedi Hub verwaltet.' : 'Das Mace-Windu-Konto ist unantastbar, der Name ist fest.') : [
         h('label', { class: 'f' }, h('span', null, 'Anzeigename'), nameIn),
         h('button', { class: 'btn', onclick: async () => {
           try { const keep = state.me.settings; state.me = await api('PUT', '/api/profile', { displayName: nameIn.value }); state.me.settings = keep; toast('Name gespeichert'); await loadAll(); render(); } catch (e) { fail(e); }
