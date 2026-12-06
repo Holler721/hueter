@@ -27,21 +27,21 @@ const HUB_URL = (process.env.HUB_URL || '').replace(/\/+$/, '');
 /* Konstanten                                                          */
 /* ------------------------------------------------------------------ */
 // Die acht Ränge der Hüter. 1–6 sind im Personal einstellbar, 7 = Owner Konto, 8 = Mace Windu (unantastbar, über allem).
-const LEVELS = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ordensleitung', 6: 'Hüter Leitung', 7: 'Owner Konto', 8: 'Mace Windu' };
+const LEVELS = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ratsmitglied', 6: 'Hüter Leitung', 7: 'Owner Konto', 8: 'Mace Windu' };
 const ASSIGNABLE = [1, 2, 3, 4, 5, 6];
 const INSTRUCTOR_LEVEL = 3; // Instructor: Ausbildungen anlegen, bearbeiten und abhaken
 const MANAGE_LEVEL = 4; // Leitungsebene: Register, Kodex, Ankündigungen, Personal und Protokoll
-const ORDEN_LEVEL = 5; // ab Ordensleitung (inkl. Hüter Leitung): alle Rechte, auch die Seiteneinstellungen
+const ORDEN_LEVEL = 5; // ab Ratsmitglied (inkl. Hüter Leitung): alle Rechte, auch die Seiteneinstellungen
 const OWNER_LEVEL = 7;
 const MACE_LEVEL = 8;
 const RESERVED = ['owner', 'mace windu']; // diese Namen gibt es auf allen Seiten nur lokal, der Hub übernimmt sie nie
-const RANG_BY_LEVEL = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ordensleitung', 6: 'Hüter Leitung' };
+const RANG_BY_LEVEL = { 1: 'Hüter', 2: 'Klingen Hüter', 3: 'Instructor', 4: 'Leitungsebene', 5: 'Ratsmitglied', 6: 'Hüter Leitung' };
 
 const E = {
   einsatzArt: ['Schutzauftrag', 'Patrouille', 'Eskorte', 'Untersuchung', 'Sonstiges'],
   einsatzStatus: ['Geplant', 'Laufend', 'Abgeschlossen', 'Abgebrochen'],
   prioritaet: ['Niedrig', 'Normal', 'Hoch', 'Dringend'],
-  hueterRang: ['Hüter', 'Klingen Hüter', 'Instructor', 'Leitungsebene', 'Ordensleitung', 'Hüter Leitung'],
+  hueterRang: ['Hüter', 'Klingen Hüter', 'Instructor', 'Leitungsebene', 'Ratsmitglied', 'Hüter Leitung'],
   hueterStatus: ['Im Dienst', 'Außer Dienst', 'Beurlaubt', 'Suspendiert'],
   ausbStatus: ['Geplant', 'Laufend', 'Abgeschlossen', 'Abgesagt'],
 };
@@ -322,6 +322,8 @@ function init() {
   if ((db.version || 1) < 2) {
     for (const u of db.users) { if (u.level === 7) u.level = MACE_LEVEL; else if (u.level === 6) u.level = OWNER_LEVEL; }
   }
+  // Rang "Ordensleitung" heißt jetzt "Ratsmitglied" (auch in bereits angelegten Register-Einträgen)
+  for (const w of db.hueter) if (w.rang === 'Ordensleitung') w.rang = 'Ratsmitglied';
   db.version = 2;
   ensureOwner();
   ensureUntouchable();
@@ -381,7 +383,7 @@ function permsFor(level) {
     perms[c] = { create: level >= def.perm.create, update: level >= def.perm.update, del: level >= def.perm.del };
   }
   perms.manageUsers = level >= MANAGE_LEVEL;
-  perms.editSettings = level >= ORDEN_LEVEL; // Ordensleitung kann alles, auch die Seiteneinstellungen
+  perms.editSettings = level >= ORDEN_LEVEL; // Ratsmitglied kann alles, auch die Seiteneinstellungen
   return perms;
 }
 function mePayload(u) {
@@ -629,7 +631,7 @@ async function handleApi(req, res, url) {
   }
 
   if (seg[0] === 'settings' && method === 'PUT') {
-    if (user.level < ORDEN_LEVEL) return send(res, 403, { error: 'Nur die Ordensleitung darf das ändern' });
+    if (user.level < ORDEN_LEVEL) return send(res, 403, { error: 'Nur die Ratsmitglied darf das ändern' });
     const b = await readBody(req);
     db.settings.name = String(b.name || '').trim().slice(0, 60) || 'Hüter';
     db.settings.untertitel = String(b.untertitel || '').trim().slice(0, 120);

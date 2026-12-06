@@ -511,7 +511,7 @@ VIEWS.personal = () => {
       [['Hüter', 'Lesen, Einsatzberichte anlegen'], ['Klingen Hüter', '+ Einsatzberichte bearbeiten'],
         ['Instructor', '+ Ausbildungen anlegen, bearbeiten und abhaken'],
         ['Leitungsebene', '+ Hüter-Register, Kodex, Ankündigungen, Personal und Protokoll, Einträge löschen'],
-        ['Ordensleitung', 'Kann alles, auch die Seiteneinstellungen'], ['Hüter Leitung', 'Über der Ordensleitung, ebenfalls alle Rechte'],
+        ['Ratsmitglied', 'Kann alles, auch die Seiteneinstellungen'], ['Hüter Leitung', 'Über der Ratsmitglied, ebenfalls alle Rechte'],
         ['Owner Konto', 'Über der Hüter Leitung (nicht einstellbar)'], ['Mace Windu', 'Über allem, unantastbar (nicht einstellbar)']].map(([a, b]) => h('li', null, h('strong', null, a), h('span', { class: 'muted' }, b)))));
 
   load();
@@ -553,7 +553,7 @@ VIEWS.einstellungen = () => {
   if (state.me.perms.editSettings) {
     const s = state.me.settings;
     const n = h('input', { value: s.name }), u = h('input', { value: s.untertitel }), w = h('textarea'); w.value = s.willkommen || '';
-    cards.push(h('div', { class: 'card' }, h('h3', null, 'Seite (Ordensleitung und höher)'),
+    cards.push(h('div', { class: 'card' }, h('h3', null, 'Seite (Ratsmitglied und höher)'),
       h('label', { class: 'f' }, h('span', null, 'Name der Seite'), n),
       h('label', { class: 'f' }, h('span', null, 'Untertitel'), u),
       h('label', { class: 'f' }, h('span', null, 'Begrüßungstext auf der Startseite'), w),
